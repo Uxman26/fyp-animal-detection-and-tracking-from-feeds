@@ -1,0 +1,42 @@
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# YOLO / ML model weights
+*.pt
+*.pth
+*.onnx
+*.engine
+
+# Output / generated files
+output/
+data/car.jpg
+data/car_video.mp4
+data/*.mp4
+data/*.jpg
+data/*.png
+
+# macOS
+.DS_Store
+.AppleDouble
+
+# IDE
+.vscode/
+.idea/
+*.spyderproject
+*.spyproject
+*.spyderworkspace
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Logs
+*.log
+runs/

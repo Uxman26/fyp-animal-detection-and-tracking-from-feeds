@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Viva Preparation — Animal Detection & Tracking | FYP</title>
+  <style>
+    /* ── Reset & Base ─────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:       #0f0f1a;
+      --surface:  #161627;
+      --card:     #1e1e35;
+      --accent:   #4f46e5;
+      --accent2:  #7c3aed;
+      --green:    #10b981;
+      --yellow:   #f59e0b;
+      --red:      #ef4444;
+      --blue:     #3b82f6;
+      --cyan:     #06b6d4;
+      --fg:       #e2e8f0;
+      --fg-dim:   #94a3b8;
+      --border:   #2d2d4e;
+      --radius:   10px;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    /* ── Layout ───────────────────────────────────────────────────────── */
+    .page { max-width: 1100px; margin: 0 auto; padding: 40px 24px 80px; }
+
+    /* ── Typography ───────────────────────────────────────────────────── */
+    h1 { font-size: 2.4rem; font-weight: 800; }
+    h2 { font-size: 1.55rem; font-weight: 700; margin-bottom: 18px; }
+    h3 { font-size: 1.15rem; font-weight: 700; margin-bottom: 10px; }
+    h4 { font-size: 1rem; font-weight: 700; color: var(--cyan); margin-bottom: 8px; }
+    p  { color: var(--fg-dim); margin-bottom: 10px; }
+    a  { color: var(--accent); text-decoration: none; }
+    ul, ol { padding-left: 20px; color: var(--fg-dim); }
+    li { margin-bottom: 5px; }
+    strong { color: var(--fg); }
+    code {
+      background: #2a2a45;
+      color: var(--cyan);
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-family: 'Consolas', monospace;
+      font-size: 0.88em;
+    }
+    pre {
+      background: #12122a;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      overflow-x: auto;
+      font-family: 'Consolas', monospace;
+      font-size: 0.85em;
+      color: #a5f3fc;
+      margin: 12px 0;
+    }
+
+    /* ── Sections ─────────────────────────────────────────────────────── */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px 36px;
+      margin-bottom: 28px;
+    }
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid var(--border);
+    }
+    .section-title .icon {
+      width: 38px; height: 38px;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    /* ── Hero ─────────────────────────────────────────────────────────── */
+    .hero {
+      background: linear-gradient(135deg, #1a1a3e 0%, #0f1a3e 50%, #1a0f2e 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 48px 40px 40px;
+      margin-bottom: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 260px; height: 260px;
+      background: radial-gradient(circle, rgba(79,70,229,0.18) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(79,70,229,0.25);
+      color: #a5b4fc;
+      border: 1px solid rgba(79,70,229,0.4);
+      border-radius: 20px;
+      padding: 4px 14px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      letter-spacing: 0.05em;
+    }
+    .hero h1 {
+      background: linear-gradient(135deg, #fff 30%, #a5b4fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 12px;
+    }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      margin-top: 22px;
+    }
+    .hero-meta-item {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 16px;
+    }
+    .hero-meta-item .label {
+      font-size: 0.72rem;
+      color: var(--fg-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .hero-meta-item .value {
+      font-weight: 700;
+      color: var(--fg);
+      font-size: 0.95rem;
+    }
+
+    /* ── Cards ────────────────────────────────────────────────────────── */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 14px;
+      margin-top: 6px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+    }
+    .card .card-icon { font-size: 1.5rem; margin-bottom: 8px; }
+    .card .card-title { font-weight: 700; font-size: 0.92rem; margin-bottom: 4px; }
+    .card .card-desc { font-size: 0.82rem; color: var(--fg-dim); }
+
+    /* ── Badges ───────────────────────────────────────────────────────── */
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin: 2px;
+    }
+    .badge-green  { background: rgba(16,185,129,0.15); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.3); }
+    .badge-yellow { background: rgba(245,158,11,0.15); color: #fcd34d; border: 1px solid rgba(245,158,11,0.3); }
+    .badge-red    { background: rgba(239,68,68,0.15);  color: #fca5a5; border: 1px solid rgba(239,68,68,0.3); }
+    .badge-blue   { background: rgba(59,130,246,0.15); color: #93c5fd; border: 1px solid rgba(59,130,246,0.3); }
+    .badge-purple { background: rgba(124,58,237,0.15); color: #c4b5fd; border: 1px solid rgba(124,58,237,0.3); }
+
+    /* ── Status table ─────────────────────────────────────────────────── */
+    .status-table { width: 100%; border-collapse: collapse; }
+    .status-table th, .status-table td {
+      padding: 11px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+    .status-table th {
+      color: var(--fg-dim);
+      font-weight: 600;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: rgba(255,255,255,0.03);
+    }
+    .status-table tr:last-child td { border-bottom: none; }
+    .status-table td:first-child { font-weight: 600; color: var(--fg); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+    .dot-green  { background: var(--green); }
+    .dot-yellow { background: var(--yellow); }
+    .dot-red    { background: var(--red); }
+
+    /* ── Architecture boxes ───────────────────────────────────────────── */
+    .arch-flow {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 16px 0;
+    }
+    .arch-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-align: center;
+      min-width: 110px;
+    }
+    .arch-box.highlight {
+      border-color: var(--accent);
+      background: rgba(79,70,229,0.12);
+      color: #a5b4fc;
+    }
+    .arch-arrow {
+      color: var(--fg-dim);
+      font-size: 1.2rem;
+      padding: 0 2px;
+    }
+
+    /* ── Q&A ──────────────────────────────────────────────────────────── */
+    .qa-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+    .qa-q {
+      padding: 14px 18px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: #c7d2fe;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .qa-q::before {
+      content: 'Q';
+      background: var(--accent);
+      color: #fff;
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .qa-a {
+      padding: 0 18px 14px 50px;
+      color: var(--fg-dim);
+      font-size: 0.88rem;
+    }
+
+    /* ── File tree ────────────────────────────────────────────────────── */
+    .file-tree {
+      background: #0d0d20;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      font-family: 'Consolas', monospace;
+      font-size: 0.85rem;
+    }
+    .file-tree .dir  { color: #93c5fd; font-weight: 700; }
+    .file-tree .file { color: #a5f3fc; }
+    .file-tree .comment { color: #4b5563; }
+    .file-tree .line { margin: 3px 0; }
+
+    /* ── Timeline ─────────────────────────────────────────────────────── */
+    .timeline { position: relative; padding-left: 28px; }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 9px; top: 6px; bottom: 6px;
+      width: 2px;
+      background: var(--border);
+    }
+    .timeline-item {
+      position: relative;
+      margin-bottom: 22px;
+    }
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -23px; top: 6px;
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      background: var(--bg);
+    }
+    .timeline-item.done::before {
+      background: var(--green);
+      border-color: var(--green);
+    }
+    .timeline-item.current::before {
+      background: var(--yellow);
+      border-color: var(--yellow);
+      box-shadow: 0 0 8px var(--yellow);
+    }
+    .tl-title { font-weight: 700; margin-bottom: 4px; }
+    .tl-desc  { font-size: 0.85rem; color: var(--fg-dim); }
+
+    /* ── Divider ──────────────────────────────────────────────────────── */
+    hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+
+    /* ── Nav sidebar ──────────────────────────────────────────────────── */
+    .toc {
+      position: fixed;
+      right: 24px; top: 50%;
+      transform: translateY(-50%);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 12px;
+      width: 160px;
+      z-index: 100;
+    }
+    .toc-title { font-size: 0.72rem; color: var(--fg-dim); text-transform: uppercase;
+                 letter-spacing: 0.08em; margin-bottom: 10px; font-weight: 700; }
+    .toc a {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--fg-dim);
+      padding: 4px 6px;
+      border-radius: 4px;
+      margin-bottom: 2px;
+      transition: all 0.15s;
+    }
+    .toc a:hover { background: rgba(79,70,229,0.2); color: var(--fg); }
+
+    @media (max-width: 1280px) { .toc { display: none; } }
+    @media print {
+      .toc { display: none; }
+      body { background: #fff; color: #000; font-size: 12px; }
+      .section { border: 1px solid #ccc; }
+      .hero { background: #f0f0ff; }
+    }
+
+    /* ── Highlight box ────────────────────────────────────────────────── */
+    .info-box {
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin: 12px 0;
+      font-size: 0.88rem;
+    }
+    .info-box.green  { background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.25); color: #a7f3d0; }
+    .info-box.yellow { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.25); color: #fde68a; }
+    .info-box.blue   { background: rgba(59,130,246,0.08); border: 1px solid rgba(59,130,246,0.25); color: #bfdbfe; }
+
+    /* ── Two-col ──────────────────────────────────────────────────────── */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 680px) { .two-col { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+<!-- TOC -->
+<nav class="toc">
+  <div class="toc-title">Contents</div>
+  <a href="#overview">Overview</a>
+  <a href="#objectives">Objectives</a>
+  <a href="#tech-stack">Tech Stack</a>
+  <a href="#architecture">Architecture</a>
+  <a href="#modules">Modules</a>
+  <a href="#pipeline">Pipeline</a>
+  <a href="#ui">UI Design</a>
+  <a href="#fr">Requirements</a>
+  <a href="#test-cases">Test Cases</a>
+  <a href="#phase">Phase Status</a>
+  <a href="#qa">Viva Q&amp;A</a>
+  <a href="#run">How to Run</a>
+</nav>
+
+<div class="page">
+
+  <!-- ── HERO ── -->
+  <div class="hero">
+    <div class="hero-badge">PROTOTYPE PHASE VIVA — F25PROJECTC311B</div>
+    <h1>Animal Detection &amp;<br>Tracking from Video Feeds</h1>
+    <p style="color:#94a3b8; font-size:1rem; max-width:620px; margin-top:10px;">
+      A smart-farming computer vision system that detects and tracks cows in real-time
+      video using <strong style="color:#a5b4fc;">YOLOv8</strong> for detection and
+      <strong style="color:#a5b4fc;">DeepSORT</strong> for persistent identity tracking
+      across frames — including occlusion handling.
+    </p>
+    <div class="hero-meta">
+      <div class="hero-meta-item">
+        <div class="label">Domain</div>
+        <div class="value">Image Processing</div>
+      </div>
+      <div class="hero-meta-item">
+        <div class="label">Group ID</div>
+        <div class="value">F25PROJECTC311B</div>
+      </div>
+      <div class="hero-meta-item">
+        <div class="label">Student ID</div>
+        <div class="value">BC220413214</div>
+      </div>
+      <div class="hero-meta-item">
+        <div class="label">Supervisor</div>
+        <div class="value">Noor Rahman Mahsud</div>
+      </div>
+      <div class="hero-meta-item">
+        <div class="label">Phase</div>
+        <div class="value" style="color:#fcd34d;">Prototype</div>
+      </div>
+      <div class="hero-meta-item">
+        <div class="label">Language</div>
+        <div class="value">Python 3.9</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 1. OVERVIEW ── -->
+  <div class="section" id="overview">
+    <div class="section-title">
+      <div class="icon" style="background:rgba(79,70,229,0.2);">📋</div>
+      <h2 style="margin:0;">Project Overview</h2>
+    </div>
+    <p>
+      Livestock monitoring is a critical task in <strong>smart farming</strong>.
+      Manually tracking hundreds of animals across multiple camera feeds is
+      error-prone and labour-intensive. This project automates the process using
+      state-of-the-art deep learning and computer vision techniques.
+    </p>
+    <p>
+      The system processes video feeds (uploaded files or live webcam) frame by frame,
+      detects every cow using <strong>YOLOv8</strong>, assigns each animal a unique
+      persistent identity using <strong>DeepSORT</strong>, and displays real-time
+      bounding boxes, IDs, and performance metrics through a desktop GUI.
+    </p>
+    <div class="two-col" style="margin-top:18px;">
+      <div class="card">
+        <div class="card-icon">🐄</div>
+        <div class="card-title">Problem</div>
+        <div class="card-desc">Manual livestock monitoring is slow, inconsistent, and cannot scale to large herds or multi-camera setups.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🤖</div>
+        <div class="card-title">Solution</div>
+        <div class="card-desc">Automated real-time detection + tracking with unique IDs maintained across frames, even during occlusions.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🎯</div>
+        <div class="card-title">Detection</div>
+        <div class="card-desc">YOLOv8 (COCO pretrained) — class 19 = "cow". Detects bounding boxes + confidence scores per frame.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔁</div>
+        <div class="card-title">Tracking</div>
+        <div class="card-desc">DeepSORT with Kalman filter for motion prediction + MobileNet embeddings for re-identification after occlusion.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 2. OBJECTIVES ── -->
+  <div class="section" id="objectives">
+    <div class="section-title">
+      <div class="icon" style="background:rgba(16,185,129,0.2);">🎯</div>
+      <h2 style="margin:0;">Project Objectives</h2>
+    </div>
+    <ol>
+      <li><strong>Real-time cow detection</strong> — detect all cows in each video frame using YOLOv8 with adjustable confidence threshold.</li>
+      <li><strong>Persistent unique ID assignment</strong> — each cow gets a stable numerical ID that persists across all frames of the video.</li>
+      <li><strong>Occlusion handling</strong> — when a cow is temporarily hidden, DeepSORT keeps the track alive (up to 30 frames) and restores the same ID when the cow reappears.</li>
+      <li><strong>Real-time performance metrics</strong> — display FPS, detection count, average confidence, and ID-switch count during processing.</li>
+      <li><strong>User-friendly GUI</strong> — desktop application allowing video upload, webcam input, confidence adjustment, and model selection.</li>
+      <li><strong>(Optional)</strong> Pixel-level segmentation using SAM (Segment Anything Model).</li>
+    </ol>
+  </div>
+
+  <!-- ── 3. TECH STACK ── -->
+  <div class="section" id="tech-stack">
+    <div class="section-title">
+      <div class="icon" style="background:rgba(6,182,212,0.2);">🛠️</div>
+      <h2 style="margin:0;">Tools &amp; Technologies</h2>
+    </div>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-icon">🐍</div>
+        <div class="card-title">Python 3.9</div>
+        <div class="card-desc">Core programming language</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">⚡</div>
+        <div class="card-title">YOLOv8 (Ultralytics)</div>
+        <div class="card-desc">Real-time object detection. COCO class 19 = cow.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔄</div>
+        <div class="card-title">DeepSORT</div>
+        <div class="card-desc">Multi-object tracker. Kalman filter + appearance model.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">📷</div>
+        <div class="card-title">OpenCV</div>
+        <div class="card-desc">Video I/O, frame decoding, bounding-box drawing.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🖥️</div>
+        <div class="card-title">PyQt5</div>
+        <div class="card-desc">Desktop GUI — dark-themed, resizable, cross-platform.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔢</div>
+        <div class="card-title">NumPy</div>
+        <div class="card-desc">Frame array manipulation and color mapping.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔥</div>
+        <div class="card-title">PyTorch</div>
+        <div class="card-desc">Backend for YOLO inference and DeepSORT embeddings.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">📊</div>
+        <div class="card-title">PIL / Pillow</div>
+        <div class="card-desc">Image conversion for GUI rendering.</div>
+      </div>
+    </div>
+    <div class="info-box blue" style="margin-top:16px;">
+      <strong>Dataset:</strong> The system is designed to work with the
+      <strong>MultiCamCows2024</strong> dataset (multi-camera livestock footage).
+      For the prototype phase, the COCO-pretrained YOLOv8n model is used,
+      which already detects cows without any custom training.
+    </div>
+  </div>
+
+  <!-- ── 4. ARCHITECTURE ── -->
+  <div class="section" id="architecture">
+    <div class="section-title">
+      <div class="icon" style="background:rgba(124,58,237,0.2);">🏗️</div>
+      <h2 style="margin:0;">System Architecture</h2>
+    </div>
+    <p>The system follows a <strong>layered pipeline architecture</strong> with five components matching the design document sequence diagrams:</p>
+
+    <div class="arch-flow">
+      <div class="arch-box highlight">User / UI</div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box highlight">VideoProcessor</div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box highlight">YOLO Detector</div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box highlight">DeepSORT Tracker</div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box highlight">PerformanceMonitor</div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box highlight">UI (Display)</div>
+    </div>
+
+    <hr>
+    <h3>Sequence Diagram 1: Display Detection Information</h3>
+    <pre>VideoProcessor  →  YOLO          : Detect Objects (frame)
+YOLO            →  VideoProcessor : Confidence Scores + Bounding Boxes
+VideoProcessor  →  DeepSORT       : Track Objects (detections + frame)
+DeepSORT        →  VideoProcessor : ID Switch Info + Track IDs
+VideoProcessor  →  PerformanceMonitor : Calculate FPS
+PerformanceMonitor → VideoProcessor  : FPS Value
+VideoProcessor  →  UI             : Show Count, Confidence, FPS
+UI              →  User           : Visual Information Display</pre>
+
+    <h3 style="margin-top:20px;">Sequence Diagram 2: ID Consistency During Occlusion</h3>
+    <pre>VideoProcessor  →  DeepSORT  : Track Detected Cows
+DeepSORT        →  DeepSORT  : Predict Object Movement (Kalman Filter)
+DeepSORT        →  DeepSORT  : Handle Occlusion (max_age = 30 frames)
+DeepSORT        →  VideoProcessor : Maintain Same ID
+VideoProcessor  →  UI        : Update Bounding Box &amp; ID
+UI              →  User      : Stable Tracking View</pre>
+  </div>
+
+  <!-- ── 5. MODULES ── -->
+  <div class="section" id="modules">
+    <div class="section-title">
+      <div class="icon" style="background:rgba(59,130,246,0.2);">📦</div>
+      <h2 style="margin:0;">Module Breakdown</h2>
+    </div>
+
+    <div class="file-tree">
+      <div class="line"><span class="dir">fyp-animal-detection-and-tracking-from-feeds/</span></div>
+      <div class="line">├── <span class="file">main.py</span>               <span class="comment"># Entry point — launches PyQt5 window</span></div>
+      <div class="line">├── <span class="file">detector.py</span>           <span class="comment"># YOLOv8 cow detector (COCO class 19)</span></div>
+      <div class="line">├── <span class="file">tracker.py</span>            <span class="comment"># DeepSORT tracker with persistent IDs</span></div>
+      <div class="line">├── <span class="file">performance_monitor.py</span> <span class="comment"># Rolling FPS + frame counter</span></div>
+      <div class="line">├── <span class="file">video_processor.py</span>    <span class="comment"># Video I/O + bounding-box drawing</span></div>
+      <div class="line">├── <span class="file">ui.py</span>                 <span class="comment"># PyQt5 GUI — all UI logic</span></div>
+      <div class="line">├── <span class="file">requirements.txt</span>      <span class="comment"># All dependencies</span></div>
+      <div class="line">└── <span class="file">yolov8n.pt</span>            <span class="comment"># Downloaded YOLO weights (auto)</span></div>
+    </div>
+
+    <hr>
+    <div class="two-col" style="margin-top:16px;">
+
+      <div>
+        <h4>detector.py — CowDetector</h4>
+        <ul>
+          <li>Wraps <code>ultralytics.YOLO</code></li>
+          <li>Filters detections to <code>class_id=19</code> (cow)</li>
+          <li>Returns list of <code>([x,y,w,h], conf, 'cow')</code></li>
+          <li>Runtime confidence adjustment via slider</li>
+          <li>Hot-swap model (n/s/m/l weights)</li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>tracker.py — CowTracker</h4>
+        <ul>
+          <li>Wraps <code>deep_sort_realtime.DeepSort</code></li>
+          <li><strong>Kalman filter</strong> predicts cow position when not detected</li>
+          <li><strong>MobileNet embeddings</strong> re-identify cows after occlusion</li>
+          <li><code>max_age=30</code>: keeps track alive for 30 frames</li>
+          <li><code>n_init=3</code>: 3 frames before ID is confirmed</li>
+          <li>Tracks <code>id_switches</code> (new ID assignments)</li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>performance_monitor.py — PerformanceMonitor</h4>
+        <ul>
+          <li>Rolling window of 30 frame durations</li>
+          <li>Smoothed FPS = <code>1 / avg_frame_time</code></li>
+          <li>Total frame counter</li>
+          <li>Reset between video sources</li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>video_processor.py — VideoProcessor</h4>
+        <ul>
+          <li>Opens MP4 / AVI / MOV / MKV / WMV files</li>
+          <li>Opens webcam by device index</li>
+          <li><code>draw_tracks()</code> — draws coloured bounding boxes + ID labels</li>
+          <li><code>draw_overlay()</code> — semi-transparent stats HUD on frame</li>
+          <li>Each ID gets a deterministic HSV colour</li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>ui.py — CowTrackingApp</h4>
+        <ul>
+          <li>PyQt5 <code>QMainWindow</code></li>
+          <li>Background thread runs the full pipeline</li>
+          <li>Qt signals bridge thread → GUI safely</li>
+          <li>Video canvas, stats panel, controls, settings</li>
+          <li>Pause / Stop / Upload / Webcam buttons</li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>main.py — Entry Point</h4>
+        <ul>
+          <li>Creates <code>QApplication</code> with Fusion style</li>
+          <li>Instantiates <code>CowTrackingApp</code></li>
+          <li>Starts event loop via <code>app.exec_()</code></li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── 6. PIPELINE ── -->
+  <div class="section" id="pipeline">
+    <div class="section-title">
+      <div class="icon" style="background:rgba(245,158,11,0.2);">⚙️</div>
+      <h2 style="margin:0;">Processing Pipeline (Per Frame)</h2>
+    </div>
+    <p>For every frame read from the video source, the following steps execute in the background thread:</p>
+    <div class="timeline">
+      <div class="timeline-item done">
+        <div class="tl-title">1. Frame Read — <code>VideoProcessor.read_frame()</code></div>
+        <div class="tl-desc">OpenCV decodes the next frame from file or webcam into a BGR NumPy array.</div>
+      </div>
+      <div class="timeline-item done">
+        <div class="tl-title">2. Cow Detection — <code>CowDetector.detect(frame)</code></div>
+        <div class="tl-desc">YOLOv8 runs inference. Returns list of bounding boxes filtered to class 19 (cow) above the confidence threshold. Also returns average confidence.</div>
+      </div>
+      <div class="timeline-item done">
+        <div class="tl-title">3. Multi-Object Tracking — <code>CowTracker.update(detections, frame)</code></div>
+        <div class="tl-desc">DeepSORT matches new detections to existing tracks using IoU + cosine distance on appearance embeddings. Returns confirmed tracks with stable IDs.</div>
+      </div>
+      <div class="timeline-item done">
+        <div class="tl-title">4. Frame Annotation — <code>VideoProcessor.draw_tracks() + draw_overlay()</code></div>
+        <div class="tl-desc">Draws coloured bounding boxes and "Cow #ID" labels on the frame. Adds a semi-transparent HUD with count, confidence, FPS, and ID switches.</div>
+      </div>
+      <div class="timeline-item done">
+        <div class="tl-title">5. FPS Update — <code>PerformanceMonitor.end_frame()</code></div>
+        <div class="tl-desc">Records frame processing time. Computes rolling-average FPS over the last 30 frames.</div>
+      </div>
+      <div class="timeline-item done">
+        <div class="tl-title">6. Signal → UI — <code>bridge.frame_ready.emit() + bridge.stats_update.emit()</code></div>
+        <div class="tl-desc">Qt signals safely transfer the annotated frame and stats from the worker thread to the main thread for rendering.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 7. UI ── -->
+  <div class="section" id="ui">
+    <div class="section-title">
+      <div class="icon" style="background:rgba(16,185,129,0.2);">🖥️</div>
+      <h2 style="margin:0;">User Interface Design</h2>
+    </div>
+    <p>Built with <strong>PyQt5</strong> using a dark "Fusion" theme. The layout is divided into three areas:</p>
+
+    <pre style="color:#e2e8f0;">
+┌─────────────────────────────────────────────────────────────────┐
+│  Animal Detection &amp; Tracking System  │  FYP | Image Processing  │  ← Title Bar
+├──────────────────────────────────────┬──────────────────────────┤
+│                                      │  Detection Statistics    │
+│                                      │  ─────────────────────── │
+│                                      │  Cows Detected:    3     │
+│   VIDEO CANVAS                       │  Avg Confidence: 87.2%  │
+│   (live annotated feed, scales       │  FPS:             24.1   │
+│    to window size, black bg)         │  ID Switches:      2     │
+│                                      │  Total Frames:   312     │
+│   ┌──────┐ ┌──────┐                  │  ─────────────────────── │
+│   │Cow #1│ │Cow #2│  &lt;-- boxes       │  Controls                │
+│   └──────┘ └──────┘                  │  [ Upload Video  ]       │
+│                                      │  [ Start Webcam  ]       │
+│   Stats HUD (top-left of frame):     │  [ Pause         ]       │
+│   Cows: 3  Conf: 87%  FPS: 24.1      │  [ Stop          ]       │
+│   ID Switches: 2                     │  ─────────────────────── │
+│                                      │  Settings                │
+│                                      │  Confidence: [▓▓▓░░] 50% │
+│                                      │  Model: [yolov8n.pt ▼]   │
+├──────────────────────────────────────┴──────────────────────────┤
+│  Status: Loaded: cows.mp4  (1920×1080 @ 25.0 fps)               │  ← Status Bar
+└─────────────────────────────────────────────────────────────────┘</pre>
+
+    <h3 style="margin-top:20px;">UI Features</h3>
+    <ul>
+      <li><strong>Upload Video</strong> — file dialog for MP4, AVI, MOV, MKV, WMV</li>
+      <li><strong>Start Webcam</strong> — opens camera index 0 (default webcam)</li>
+      <li><strong>Pause / Resume</strong> — pauses frame processing without stopping the source</li>
+      <li><strong>Stop</strong> — releases video source and resets tracker</li>
+      <li><strong>Confidence slider</strong> — adjusts detection threshold at runtime (10%–95%)</li>
+      <li><strong>Model selector</strong> — switch between yolov8n/s/m/l (speed vs accuracy)</li>
+      <li><strong>Thread safety</strong> — processing runs in background thread; Qt signals update UI</li>
+    </ul>
+  </div>
+
+  <!-- ── 8. FUNCTIONAL REQUIREMENTS ── -->
+  <div class="section" id="fr">
+    <div class="section-title">
+      <div class="icon" style="background:rgba(239,68,68,0.2);">✅</div>
+      <h2 style="margin:0;">Functional Requirements Status</h2>
+    </div>
+    <table class="status-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Requirement</th>
+          <th>Implementation</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>FR-1a</td>
+          <td>Accept video file uploads (MP4, AVI, MOV)</td>
+          <td><code>VideoProcessor.open_file()</code> + file dialog</td>
+          <td><span class="dot dot-green"></span><span class="badge badge-green">Done</span></td>
+        </tr>
+        <tr>
+          <td>FR-1b</td>
+          <td>Support real-time webcam input</td>
+          <td><code>VideoProcessor.open_webcam()</code></td>
+          <td><span class="badge badge-green">Done</span></td>
+        </tr>
+        <tr>
+          <td>FR-2a</td>
+          <td>Detect cows in video frames</td>
+          <td><code>CowDetector.detect()</code> — YOLOv8 class 19</td>
+          <td><span class="badge badge-green">Done</span></td>
+        </tr>
+        <tr>
+          <td>FR-2b</td>
+          <td>Assign persistent unique IDs</td>
+          <td><code>CowTracker.update()</code> — DeepSORT track IDs</td>
+          <td><span class="badge badge-green">Done</span></td>
+        </tr>
+        <tr>
+          <td>FR-2c</td>
+          <td>Maintain ID consistency during occlusion</td>
+          <td>Kalman filter + <code>max_age=30</code> in DeepSORT</td>
+          <td><span class="badge badge-green">Done</span></td>
+        </tr>
+        <tr>
+          <td>FR-3a</td>
+          <td>Display bounding boxes around detected cows</td>
+          <td><code>VideoProcessor.draw_tracks()</code></td>
+          <td><span class="badge badge-green">Done</span></td>
+        </tr>
+        <tr>
+          <td>FR-3b</td>
+          <td>Display unique IDs near each cow</td>
+          <td>Label "Cow #ID" drawn above each bounding box</td>
+          <td><span class="badge badge-green">Done</span></td>
+        </tr>
+        <tr>
+          <td>FR-4a</td>
+          <td>Display cow count and average confidence</td>
+          <td>Stats panel + on-frame HUD overlay</td>
+          <td><span class="badge badge-green">Done</span></td>
+        </tr>
+        <tr>
+          <td>FR-4b</td>
+          <td>Display FPS and ID switch count</td>
+          <td><code>PerformanceMonitor.fps</code> + <code>CowTracker.id_switches</code></td>
+          <td><span class="badge badge-green">Done</span></td>
+        </tr>
+        <tr>
+          <td>FR-5</td>
+          <td>User Interface for upload / webcam</td>
+          <td>PyQt5 desktop app (<code>ui.py</code>)</td>
+          <td><span class="badge badge-green">Done</span></td>
+        </tr>
+        <tr>
+          <td>FR-6</td>
+          <td>Pixel-level segmentation (SAM) — Optional Bonus</td>
+          <td>Not implemented in prototype phase</td>
+          <td><span class="badge badge-yellow">Planned</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── 9. TEST CASES ── -->
+  <div class="section" id="test-cases">
+    <div class="section-title">
+      <div class="icon" style="background:rgba(6,182,212,0.2);">🧪</div>
+      <h2 style="margin:0;">Test Cases</h2>
+    </div>
+
+    <table class="status-table">
+      <thead>
+        <tr><th>Use Case</th><th>Test Input</th><th>Expected Output</th><th>Pass Condition</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>UC-1</strong> Upload Video</td>
+          <td>Click "Upload Video", select a .mp4 cow video</td>
+          <td>Video loads, status bar shows filename + resolution + FPS</td>
+          <td>Processing starts, frames appear on canvas</td>
+        </tr>
+        <tr>
+          <td><strong>UC-2</strong> Access Webcam</td>
+          <td>Click "Start Webcam"</td>
+          <td>Live feed appears on canvas, status shows "Webcam active"</td>
+          <td>Real-time frames render without freezing</td>
+        </tr>
+        <tr>
+          <td><strong>UC-3</strong> Detect Cows</td>
+          <td>Video with visible cows</td>
+          <td>Bounding boxes drawn around each cow</td>
+          <td>"Cows Detected" counter > 0, boxes appear correctly</td>
+        </tr>
+        <tr>
+          <td><strong>UC-4</strong> Assign Unique IDs</td>
+          <td>Video with 3 cows</td>
+          <td>Each cow labelled "Cow #1", "Cow #2", "Cow #3"</td>
+          <td>IDs are distinct and labelled above each box</td>
+        </tr>
+        <tr>
+          <td><strong>UC-5</strong> Track Cows</td>
+          <td>Video where cows move across frames</td>
+          <td>Same cow keeps same ID across frames</td>
+          <td>ID does not change as cow moves normally</td>
+        </tr>
+        <tr>
+          <td><strong>UC-6</strong> Occlusion Handling</td>
+          <td>Cow temporarily hidden behind another</td>
+          <td>ID maintained after cow reappears</td>
+          <td>ID switch counter increments minimally</td>
+        </tr>
+        <tr>
+          <td><strong>UC-7</strong> Display Stats</td>
+          <td>Any video in processing</td>
+          <td>Stats panel and HUD show live count, confidence, FPS, ID switches</td>
+          <td>All 4 values update in real time</td>
+        </tr>
+        <tr>
+          <td><strong>UC-8</strong> Pause / Resume</td>
+          <td>Click Pause during processing</td>
+          <td>Video freezes; click Resume to continue</td>
+          <td>No frame drop, no crash, IDs preserved</td>
+        </tr>
+        <tr>
+          <td><strong>UC-9</strong> Stop</td>
+          <td>Click Stop during processing</td>
+          <td>Canvas resets to placeholder, buttons re-enable</td>
+          <td>Video source released, tracker reset</td>
+        </tr>
+        <tr>
+          <td><strong>UC-10</strong> Confidence Slider</td>
+          <td>Move confidence slider to 80%</td>
+          <td>Only detections ≥80% confidence shown</td>
+          <td>Fewer boxes visible at high threshold</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── 10. PHASE STATUS ── -->
+  <div class="section" id="phase">
+    <div class="section-title">
+      <div class="icon" style="background:rgba(245,158,11,0.2);">📈</div>
+      <h2 style="margin:0;">Development Phase Status</h2>
+    </div>
+    <div class="two-col">
+      <div>
+        <h3>✅ Prototype Phase (Current)</h3>
+        <ul>
+          <li>All 10 functional requirements implemented</li>
+          <li>Full YOLOv8 + DeepSORT pipeline</li>
+          <li>PyQt5 desktop UI with dark theme</li>
+          <li>Video file upload &amp; webcam support</li>
+          <li>Real-time stats overlay (count, conf, FPS, IDs)</li>
+          <li>Confidence threshold slider</li>
+          <li>Model selector (n/s/m/l)</li>
+          <li>Pause / Stop / Resume controls</li>
+          <li>Occlusion-resilient tracking (Kalman filter)</li>
+        </ul>
+      </div>
+      <div>
+        <h3>🔜 Final Phase (Planned)</h3>
+        <ul>
+          <li>Fine-tune YOLOv8 on MultiCamCows2024 dataset</li>
+          <li>Improve detection accuracy for farm-specific scenarios</li>
+          <li>SAM integration for pixel-level segmentation (bonus)</li>
+          <li>Herd behaviour analytics (movement patterns)</li>
+          <li>Export tracking data to CSV / JSON</li>
+          <li>Multi-camera stream support</li>
+          <li>Performance benchmarking report</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="info-box yellow" style="margin-top:16px;">
+      <strong>Note on YOLO Model:</strong> The pretrained <code>yolov8n.pt</code> (COCO) is used for the prototype.
+      It already detects cows (class 19) without any custom training. For the final phase, fine-tuning on
+      MultiCamCows2024 will improve accuracy for farm-specific scenarios (top-down camera angles, partial views, etc.)
+    </div>
+  </div>
+
+  <!-- ── 11. VIVA Q&A ── -->
+  <div class="section" id="qa">
+    <div class="section-title">
+      <div class="icon" style="background:rgba(124,58,237,0.2);">🎓</div>
+      <h2 style="margin:0;">Expected Viva Questions &amp; Answers</h2>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-q">What is the difference between detection and tracking?</div>
+      <div class="qa-a">
+        <strong>Detection</strong> identifies objects in a single frame — it answers "what is in this frame and where?" using YOLO. It has no memory across frames.<br><br>
+        <strong>Tracking</strong> maintains identity of objects across multiple frames — it answers "is this the same cow as frame N-1?". DeepSORT uses a Kalman filter to predict where each cow will be next, and a cosine similarity on appearance embeddings to confirm the match.
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-q">Why did you choose YOLOv8 over other detectors like Faster R-CNN?</div>
+      <div class="qa-a">
+        YOLOv8 is a <strong>single-stage detector</strong> — it processes the entire image in one forward pass, making it significantly faster (real-time capable). Faster R-CNN is a two-stage detector (region proposal + classification) which is more accurate but too slow for live video. Since our requirement is <em>real-time</em> tracking at acceptable FPS, YOLOv8 is the correct choice. It also has excellent Python API support through Ultralytics.
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-q">How does DeepSORT maintain ID consistency during occlusion?</div>
+      <div class="qa-a">
+        DeepSORT uses two mechanisms:<br>
+        1. <strong>Kalman Filter</strong> — even when a cow is not detected (occluded), the Kalman filter predicts where the cow should be based on its previous motion. The track is kept "alive" for up to <code>max_age=30</code> frames without a detection match.<br>
+        2. <strong>Appearance Model (MobileNet)</strong> — extracts a feature embedding from the detected bounding box. When the cow reappears, cosine distance between the stored embedding and new detection embedding is computed. A low distance means it's the same cow → same ID is restored.
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-q">What is the Kalman filter and why is it used in tracking?</div>
+      <div class="qa-a">
+        The Kalman filter is a mathematical algorithm that estimates the state of a system (position and velocity of a cow) by combining <strong>prediction</strong> (where should it be based on physics?) with <strong>measurement</strong> (where did YOLO detect it?). It handles noise and temporary missing detections. In DeepSORT, the state vector is <code>[cx, cy, aspect_ratio, height, vx, vy, va, vh]</code> — centre position, size, and their velocities.
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-q">What is COCO class 19? Why does your system work without custom training?</div>
+      <div class="qa-a">
+        COCO (Common Objects in COntext) is a large-scale dataset with 80 object classes. Class index 19 is <strong>"cow"</strong>. YOLOv8 pretrained on COCO has already learned to detect cows from thousands of training examples. We filter YOLO's output to only keep detections with <code>class_id == 19</code>, which gives us cow-only detections without any custom dataset or training. Custom fine-tuning on MultiCamCows2024 is planned for the final phase to improve farm-specific accuracy.
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-q">How did you implement thread safety in the GUI?</div>
+      <div class="qa-a">
+        The video processing pipeline runs in a background <strong>Python thread</strong> to keep the UI responsive. However, Qt prohibits updating UI widgets from non-main threads. We solved this using <strong>Qt signals and slots</strong> — the worker thread emits <code>bridge.frame_ready.emit(frame)</code> and <code>bridge.stats_update.emit(...)</code>. Qt's event loop automatically delivers these signals on the main thread, where the <code>_render_frame()</code> and <code>_update_stats()</code> slots safely update the canvas and labels.
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-q">What does "ID switch" mean and how do you measure it?</div>
+      <div class="qa-a">
+        An ID switch occurs when a tracked object (cow) is assigned a <em>different</em> track ID than it had previously — typically after a failed re-identification. In our system, we count the total number of <strong>new unique track IDs assigned</strong> across the entire video. If there are 3 cows and the counter shows 5, it means DeepSORT created 2 extra track IDs — those are the ID switches. Fewer ID switches = better tracking consistency.
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-q">What is the difference between yolov8n, yolov8s, yolov8m, yolov8l?</div>
+      <div class="qa-a">
+        These are four size variants of YOLOv8:<br>
+        • <strong>n (nano)</strong> — smallest, fastest, least accurate. Best for CPU / real-time on weak hardware.<br>
+        • <strong>s (small)</strong> — slightly larger, better accuracy, still fast.<br>
+        • <strong>m (medium)</strong> — balanced speed and accuracy.<br>
+        • <strong>l (large)</strong> — most accurate, slowest. Best with GPU.<br>
+        For the prototype on CPU, <code>yolov8n</code> is the default. The UI allows switching models at runtime.
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-q">Why did you switch from Tkinter to PyQt5?</div>
+      <div class="qa-a">
+        The Python 3.9 environment on macOS had a Tcl/Tk compatibility issue causing Tkinter to crash with <code>"macOS version mismatch"</code>. PyQt5 is a more robust, production-grade GUI framework that works reliably cross-platform. It also offers better performance for real-time image display, proper threading support via signals/slots, and a more professional appearance with the Fusion style.
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-q">What are the limitations of the current prototype?</div>
+      <div class="qa-a">
+        1. Uses COCO pretrained model — not optimised for farm/top-down camera angles.<br>
+        2. CPU-only inference is slow (5–10 FPS on laptop). GPU would achieve 30+ FPS.<br>
+        3. ID switches increase when cows heavily occlude each other.<br>
+        4. No SAM segmentation yet (optional bonus).<br>
+        5. No data export — tracking data not saved to file.
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-q">How does the system handle the case where no cows are detected?</div>
+      <div class="qa-a">
+        When YOLO returns zero detections for a frame, an empty list is passed to DeepSORT. DeepSORT then uses the Kalman filter to continue predicting track positions. Tracks that receive no detections for <code>max_age=30</code> consecutive frames are deleted. The UI stats show 0 cows detected but the HUD still renders, and no errors occur. This is gracefully handled in the <code>_processing_loop()</code>.
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 12. HOW TO RUN ── -->
+  <div class="section" id="run">
+    <div class="section-title">
+      <div class="icon" style="background:rgba(16,185,129,0.2);">🚀</div>
+      <h2 style="margin:0;">How to Run the Project</h2>
+    </div>
+
+    <h3>Step 1 — Navigate to project folder</h3>
+    <pre>cd fyp-animal-detection-and-tracking-from-feeds</pre>
+
+    <h3>Step 2 — Activate virtual environment</h3>
+    <pre>source venv/bin/activate        # macOS / Linux
+venv\Scripts\activate           # Windows</pre>
+
+    <h3>Step 3 — Install dependencies (first time only)</h3>
+    <pre>pip install -r requirements.txt</pre>
+
+    <h3>Step 4 — Run the application</h3>
+    <pre>python main.py</pre>
+
+    <h3>Step 5 — Use the application</h3>
+    <ol>
+      <li>Click <strong>"Upload Video"</strong> and select a cow video (MP4/AVI/MOV)</li>
+      <li>Detection and tracking start automatically</li>
+      <li>Observe bounding boxes, cow IDs, and real-time stats</li>
+      <li>Adjust confidence slider and model if needed</li>
+      <li>Click <strong>"Stop"</strong> to end processing</li>
+    </ol>
+
+    <div class="info-box green" style="margin-top:16px;">
+      <strong>YOLOv8 weights</strong> (<code>yolov8n.pt</code>) are downloaded automatically on first run
+      if not already present. Requires internet connection on first launch only (~6 MB).
+    </div>
+
+    <hr>
+    <h3>Key Files to Show in Demo</h3>
+    <table class="status-table">
+      <thead><tr><th>File</th><th>Show</th><th>Explains</th></tr></thead>
+      <tbody>
+        <tr><td><code>detector.py</code></td><td>Lines 32–58</td><td>YOLO detection + class 19 filtering</td></tr>
+        <tr><td><code>tracker.py</code></td><td>Lines 50–86</td><td>DeepSORT update + ID assignment</td></tr>
+        <tr><td><code>video_processor.py</code></td><td>Lines 103–153</td><td>Bounding box + label drawing</td></tr>
+        <tr><td><code>ui.py</code></td><td>Lines 218–270</td><td>Background thread pipeline loop</td></tr>
+        <tr><td><code>performance_monitor.py</code></td><td>Lines 39–61</td><td>Rolling FPS calculation</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Footer -->
+  <div style="text-align:center; color:var(--fg-dim); font-size:0.82rem; margin-top:40px; padding-top:20px; border-top:1px solid var(--border);">
+    Animal Detection &amp; Tracking from Video Feeds &nbsp;|&nbsp;
+    FYP Group F25PROJECTC311B &nbsp;|&nbsp; BC220413214 &nbsp;|&nbsp;
+    Supervisor: Noor Rahman Mahsud &nbsp;|&nbsp; Prototype Phase Viva
+  </div>
+
+</div>
+</body>
+</html>
