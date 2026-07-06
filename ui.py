@@ -1,20 +1,3 @@
-"""
-ui.py
------
-Main PyQt5 application window.
-
-Sequence Diagram Role: UI component
-- Receives 'Show Count, Confidence, FPS' from VideoProcessor
-- Renders 'Visual Information Display' to User
-- Receives 'Update Bounding Box & ID' and shows 'Stable Tracking View'
-
-Layout
-------
-  ┌──────────────────── Title Bar ─────────────────────────┐
-  │  Video Canvas (left ~75%)  │  Stats + Controls (right) │
-  └──────────────────── Status Bar ────────────────────────┘
-"""
-
 import sys
 import threading
 import queue
@@ -39,7 +22,6 @@ from performance_monitor import PerformanceMonitor
 from video_processor import VideoProcessor
 
 
-# ── Colour palette ─────────────────────────────────────────────────────────────
 BG      = "#1a1a2e"
 PANEL   = "#16213e"
 ACCENT  = "#0f3460"
@@ -59,8 +41,6 @@ def _style(widget: QWidget, bg: str, fg: str = FG,
         f"font-weight:{weight}; font-size:{size}pt;"
     )
 
-
-# ── Signal bridge (background thread → Qt main thread) ────────────────────────
 class _Bridge(QObject):
     frame_ready  = pyqtSignal(np.ndarray)
     stats_update = pyqtSignal(int, float, float, int, int)   # count,conf,fps,sw,frames
@@ -68,17 +48,6 @@ class _Bridge(QObject):
 
 
 class CowTrackingApp(QMainWindow):
-    """
-    Full-featured GUI for the Animal Detection and Tracking system.
-
-    Functional requirements covered:
-      FR-1  Video Input           (file upload + webcam)
-      FR-2  Detection & Tracking  (YOLO + DeepSORT pipeline)
-      FR-3  Bounding Boxes & IDs  (drawn on canvas)
-      FR-4  Detection Info        (stats panel + on-frame overlay)
-      FR-5  User Interface        (this class)
-    """
-
     def __init__(self):
         super().__init__()
         self.setWindowTitle(
@@ -106,10 +75,6 @@ class CowTrackingApp(QMainWindow):
 
         self._build_ui()
         self._apply_global_style()
-
-    # =========================================================================
-    # UI construction
-    # =========================================================================
 
     def _apply_global_style(self):
         self.setStyleSheet(f"""
@@ -370,10 +335,6 @@ class CowTrackingApp(QMainWindow):
 
         return bar
 
-    # =========================================================================
-    # Event handlers
-    # =========================================================================
-
     def _on_conf_change(self, value: int):
         pct = value / 100.0
         self.conf_val_lbl.setText(f"{value}%")
@@ -442,10 +403,6 @@ class CowTrackingApp(QMainWindow):
         self._stop_and_wait()
         event.accept()
 
-    # =========================================================================
-    # Processing pipeline
-    # =========================================================================
-
     def _start_processing(self):
         self._running = True
         self._paused  = False
@@ -459,10 +416,6 @@ class CowTrackingApp(QMainWindow):
         self._thread.start()
 
     def _processing_loop(self):
-        """
-        Background thread — full pipeline:
-          VideoProcessor → YOLO → DeepSORT → PerformanceMonitor → signal → UI
-        """
         while self._running:
             if self._paused:
                 time.sleep(0.04)
@@ -507,10 +460,6 @@ class CowTrackingApp(QMainWindow):
         if self._running:
             self._running = False
             self._bridge.video_ended.emit()
-
-    # =========================================================================
-    # Slots (called on main thread via signals)
-    # =========================================================================
 
     def _render_frame(self, frame: np.ndarray):
         """Convert BGR numpy frame to QPixmap and display it."""
