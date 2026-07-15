@@ -20,6 +20,7 @@ from detector import CowDetector
 from tracker import CowTracker
 from performance_monitor import PerformanceMonitor
 from video_processor import VideoProcessor
+from detection_logger import DetectionLogger
 
 
 BG      = "#1a1a2e"
@@ -60,6 +61,8 @@ class CowTrackingApp(QMainWindow):
         self.tracker    = CowTracker()
         self.monitor    = PerformanceMonitor()
         self.video_proc = VideoProcessor()
+        self.logger     = DetectionLogger()
+        self._session_source = ""
 
         # ── Processing state ──────────────────────────────────────────────────
         self._running = False
@@ -263,11 +266,14 @@ class CowTrackingApp(QMainWindow):
         self.btn_webcam = make_btn("Start Webcam",  ACCENT,   self._start_webcam)
         self.btn_pause  = make_btn("Pause",         ACCENT,   self._toggle_pause)
         self.btn_stop   = make_btn("Stop",          "#444466", self._stop_source)
+        self.btn_export = make_btn("Export CSV",    GREEN,    self._export_csv)
 
         self.btn_pause.setEnabled(False)
         self.btn_stop.setEnabled(False)
+        self.btn_export.setEnabled(False)
 
-        for b in (self.btn_upload, self.btn_webcam, self.btn_pause, self.btn_stop):
+        for b in (self.btn_upload, self.btn_webcam, self.btn_pause,
+                  self.btn_stop, self.btn_export):
             layout.addWidget(b)
 
         return w
@@ -361,12 +367,13 @@ class CowTrackingApp(QMainWindow):
             return
 
         fname = Path(path).name
+        self._session_source = fname
         self.status_lbl.setText(
             f"Loaded: {fname}  "
             f"({self.video_proc.width}×{self.video_proc.height} "
             f"@ {self.video_proc.source_fps:.1f} fps)"
         )
-        self._start_processing()
+        self._start_processing("file", fname)
 
     def _start_webcam(self):
         self._stop_and_wait()
@@ -379,11 +386,12 @@ class CowTrackingApp(QMainWindow):
             )
             return
 
+        self._session_source = "webcam_0"
         self.status_lbl.setText(
             f"Webcam active  "
             f"({self.video_proc.width}×{self.video_proc.height})"
         )
-        self._start_processing()
+        self._start_processing("webcam", self._session_source)
 
     def _toggle_pause(self):
         self._paused = not self._paused
@@ -397,18 +405,27 @@ class CowTrackingApp(QMainWindow):
     def _stop_source(self):
         self._stop_and_wait()
         self._on_stopped_ui()
-        self.status_lbl.setText("Stopped.  Ready for new input.")
+        saved = self.logger.save_session_log()
+        if saved:
+            self.status_lbl.setText(
+                f"Stopped. Log saved → {saved.name}  "
+                f"({self.logger.row_count} rows)"
+            )
+        else:
+            self.status_lbl.setText("Stopped.  Ready for new input.")
 
     def closeEvent(self, event):
         self._stop_and_wait()
         event.accept()
 
-    def _start_processing(self):
+    def _start_processing(self, source_type: str, source_name: str):
         self._running = True
         self._paused  = False
 
         self.tracker.reset()
         self.monitor.reset()
+        self.logger.start_session(source_type, source_name)
+        self.btn_export.setEnabled(False)
         self._set_buttons_running()
 
         self._thread = threading.Thread(
@@ -447,6 +464,13 @@ class CowTrackingApp(QMainWindow):
 
             self.monitor.end_frame()
 
+            self.logger.log_frame(
+                self.monitor.total_frames,
+                tracks,
+                avg_conf,
+                self.monitor.fps,
+            )
+
             # ── Emit signals (thread-safe Qt mechanism) ───────────────────────
             self._bridge.frame_ready.emit(annotated)
             self._bridge.stats_update.emit(
@@ -482,14 +506,58 @@ class CowTrackingApp(QMainWindow):
         self._stat_labels["FPS"].setText(f"{fps:.1f}")
         self._stat_labels["ID Switches"].setText(str(id_sw))
         self._stat_labels["Total Frames"].setText(str(frames))
+        if self.logger.has_data:
+            self.btn_export.setEnabled(True)
+
+    def _export_csv(self):
+        if not self.logger.has_data:
+            QMessageBox.information(
+                self, "Export CSV",
+                "No detection data yet.\n"
+                "Process a video or webcam session first.",
+            )
+            return
+
+        default_name = f"detections_{self._session_source or 'session'}.csv"
+        path, _ = QFileDialog.getSaveFileName(
+            self, "Export Detections to CSV", default_name,
+            "CSV files (*.csv);;All files (*.*)",
+        )
+        if not path:
+            return
+
+        if not path.lower().endswith(".csv"):
+            path += ".csv"
+
+        try:
+            rows = self.logger.export_csv(path)
+        except OSError as exc:
+            QMessageBox.critical(self, "Export Failed", str(exc))
+            return
+
+        self.status_lbl.setText(
+            f"Exported {rows} rows → {Path(path).name}"
+        )
+        QMessageBox.information(
+            self, "Export Complete",
+            f"Saved {rows} detection rows to:\n{path}",
+        )
 
     def _on_video_ended(self):
         self._on_stopped_ui()
-        self.status_lbl.setText(
-            f"Video finished.  "
-            f"{self.monitor.total_frames} frames processed.  "
-            f"Total IDs assigned: {self.tracker.id_switches}"
-        )
+        saved = self.logger.save_session_log()
+        if saved:
+            self.status_lbl.setText(
+                f"Video finished.  "
+                f"{self.monitor.total_frames} frames processed.  "
+                f"Log saved → {saved.name}"
+            )
+        else:
+            self.status_lbl.setText(
+                f"Video finished.  "
+                f"{self.monitor.total_frames} frames processed.  "
+                f"Total IDs assigned: {self.tracker.id_switches}"
+            )
 
     # =========================================================================
     # State helpers
@@ -523,6 +591,7 @@ class CowTrackingApp(QMainWindow):
         self.btn_stop.setEnabled(False)
         self.btn_stop.setStyleSheet(self.btn_stop.styleSheet().replace(
             DANGER, "#444466"))
+        self.btn_export.setEnabled(self.logger.has_data)
 
     def _show_placeholder(self):
         w = self.video_label.width() or 800
